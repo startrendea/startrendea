@@ -9,64 +9,79 @@ export default function HomeClient({ bots, settings }) {
   const [openFaq, setOpenFaq] = useState(null);
   const brand = settings.brandName;
   const tg = (subject, meta, type) => buildTelegramLink(settings.telegramUsername, brand, subject, meta, type);
+  const brokerNames = (settings.ibBrokers || []).map(b => b.name).filter(Boolean).join(' · ') || 'Partner Brokers';
+
+  const freeEas = bots.filter(b => b.licenseType === 'free_ib' || b.licenseType === 'both');
+  const paidEas = bots.filter(b => b.licenseType === 'paid' || b.licenseType === 'both');
 
   const faqs = [
-    { q: 'How does the free-via-IB license work?', a: "Open a verified account with our partner broker using the IB link on our Free Access page, then message us on Telegram with your MT4/MT5 account number. We issue you a free license locked to that one trading account ID. It's a real, lifetime license — just tied to trading through the broker we partner with." },
-    { q: 'Can I get the EA free without an IB account?', a: 'No — the free license is exclusive to our IB referral program. If you prefer to trade with any broker you like, buy a paid license — those have no broker restriction.' },
-    { q: 'Do I need programming knowledge to use these bots?', a: "None at all. You'll get compiled files ready to drag onto a chart in MT4/MT5, plus a video walkthrough covering installation, settings, and risk configuration." },
-    { q: 'What happens if I close my IB account?', a: "The free license is tied to your verified MT4/MT5 account ID. If you close that account, the license stops working. You can either open another verified account with the same broker, or buy a paid license to use it anywhere." },
+    { q: 'How do I get a Free EA?', a: "Open a verified trading account with one of our partner brokers using the IB link on the Free Access page, create an MT4/MT5 account, then message us on Telegram with your account number and registered email. We issue a free lifetime license locked to that one account ID." },
+    { q: 'Can I choose from multiple brokers for the free EA?', a: "Yes — you can use any of the partner brokers listed on the Free Access page. Each broker has its own IB link. Pick whichever suits your trading style, then send us your MT4/MT5 ID from that broker." },
+    { q: 'What is the difference between a free and a paid EA license?', a: "Free licenses require you to trade through one of our partner brokers via IB referral and are locked to 1 account ID. Paid licenses have no broker restriction, no IB requirement, and work with any broker — great if you already have an account elsewhere or want multiple accounts." },
+    { q: 'Do I need programming knowledge to use these EAs?', a: "None at all. You'll get compiled files ready to drag onto a chart in MT4/MT5, plus a video walkthrough covering installation, settings, and risk configuration." },
     { q: 'Do you offer a refund policy?', a: "Because these are digital products delivered instantly, sales are final. That's why we publish full backtests and live results before you buy. Message us on Telegram with any pre-sale questions." },
-    { q: 'Will the bots work forever?', a: 'Markets change, and so do strategies. You get free updates for the life of the product, and we recalibrate parameters periodically. No strategy works in every market regime — position sizing and risk management are always your responsibility.' },
+    { q: 'Will the EAs work forever?', a: 'Markets change, and so do strategies. You get free updates for the life of the product, and we recalibrate parameters periodically. No strategy works in every market regime — position sizing and risk management are always your responsibility.' },
   ];
 
-  const renderEaCard = (bot) => {
-    const tagClass = bot.tagClass === 'scalp' ? 'scalp' : bot.tagClass === 'swing' ? 'swing' : '';
-    const showFree = bot.licenseType === 'free_ib' || bot.licenseType === 'both';
-    const showPaid = bot.licenseType === 'paid' || bot.licenseType === 'both';
-    const licLabel = bot.licenseType === 'both' ? 'FREE + PAID' : bot.licenseType === 'free_ib' ? 'FREE VIA IB' : 'PAID';
-    const effectiveBroker = bot.ibBroker || settings.ibBrokerGlobal;
-    const paidMeta = `${bot.tag} · $${bot.price} ${bot.priceLabel}`;
-    const freeMeta = `${bot.tag} · free via ${effectiveBroker} IB`;
-    return (
-      <article className="bot-card" key={bot.id}>
-        <div className="bot-head">
-          <span className={`bot-tag ${tagClass}`}>{bot.tag}</span>
-          <span className={`lic-badge ${bot.licenseType === 'both' ? 'both' : bot.licenseType === 'free_ib' ? 'free' : 'paid'}`}>{licLabel}</span>
+  const tagClassOf = (bot) => bot.tagClass === 'scalp' ? 'scalp' : bot.tagClass === 'swing' ? 'swing' : '';
+
+  const renderStats = (bot) => (
+    <div className="bot-stats">
+      {bot.stats.map((s, i) => (
+        <div className="bot-stat" key={i}>
+          <b className={s.highlight ? 'up' : ''}>{s.value}</b>
+          <small>{s.label}</small>
         </div>
-        <h3 className="bot-name">{bot.name}</h3>
-        <p className="bot-desc">{bot.description}</p>
-        <div className="bot-stats">
-          {bot.stats.map((s, i) => (
-            <div className="bot-stat" key={i}>
-              <b className={s.highlight ? 'up' : ''}>{s.value}</b>
-              <small>{s.label}</small>
-            </div>
-          ))}
+      ))}
+    </div>
+  );
+
+  const renderFreeCard = (bot) => (
+    <article className="bot-card free" key={`free-${bot.id}`}>
+      <div className="bot-head">
+        <span className={`bot-tag ${tagClassOf(bot)}`}>{bot.tag}</span>
+        <span className="lic-badge free">FREE EA</span>
+      </div>
+      <h3 className="bot-name">{bot.name}</h3>
+      <p className="bot-desc">{bot.description}</p>
+      {renderStats(bot)}
+      <div className="bot-foot">
+        <div className="bot-ctas single">
+          <a href={tg(bot.name, `Free EA · Brokers: ${brokerNames}`, 'free')} target="_blank" rel="noopener noreferrer" className="btn btn-free">
+            Get Free
+          </a>
         </div>
-        <div className="bot-foot">
-          {showPaid && <div className="price">${bot.price} <small>/ {bot.priceLabel}</small></div>}
-          <div className="bot-ctas">
-            {showFree && (
-              <a href={tg(bot.name, freeMeta, 'free')} target="_blank" rel="noopener noreferrer" className="btn btn-free">
-                Free via IB
-              </a>
-            )}
-            {showPaid && (
-              <a href={tg(bot.name, paidMeta, 'paid')} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-                Buy Now
-              </a>
-            )}
-          </div>
+      </div>
+      <div className="ib-note">
+        <span>🔒</span>
+        <span>Free via IB · Locked to <strong>1 MT4/MT5 account ID</strong> · Brokers: <strong>{brokerNames}</strong></span>
+      </div>
+    </article>
+  );
+
+  const renderPaidCard = (bot) => (
+    <article className="bot-card paid" key={`paid-${bot.id}`}>
+      <div className="bot-head">
+        <span className={`bot-tag ${tagClassOf(bot)}`}>{bot.tag}</span>
+        <span className="lic-badge paid">PAID EA</span>
+      </div>
+      <h3 className="bot-name">{bot.name}</h3>
+      <p className="bot-desc">{bot.description}</p>
+      {renderStats(bot)}
+      <div className="bot-foot">
+        <div className="price">${bot.price} <small>/ {bot.priceLabel}</small></div>
+        <div className="bot-ctas">
+          <a href={tg(bot.name, `${bot.tag} · $${bot.price} ${bot.priceLabel}`, 'paid')} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            Buy Now
+          </a>
         </div>
-        {showFree && (
-          <div className="ib-note">
-            <span>🔒</span>
-            <span>Free license locked to <strong>1 account ID</strong> · Broker: <strong>{effectiveBroker}</strong></span>
-          </div>
-        )}
-      </article>
-    );
-  };
+      </div>
+      <div className="paid-note">
+        <span>✓</span>
+        <span>No IB requirement · Works with <strong>any broker</strong> · No account lock</span>
+      </div>
+    </article>
+  );
 
   return (
     <>
@@ -79,8 +94,8 @@ export default function HomeClient({ bots, settings }) {
             <h1>{settings.heroTitle} <span className="grad">{settings.heroTitleAccent}</span></h1>
             <p>{settings.heroSubtitle}</p>
             <div className="hero-cta">
-              <a href="#bots" className="btn btn-primary">Browse EAs</a>
-              <a href="/free-access" className="btn btn-free">Get Free via IB</a>
+              <a href="#free-eas" className="btn btn-free">Get Free EA</a>
+              <a href="#paid-eas" className="btn btn-primary">Browse Paid EAs</a>
             </div>
           </div>
           <div className="hero-card">
@@ -109,16 +124,38 @@ export default function HomeClient({ bots, settings }) {
         </div>
       </div>
 
-      <section id="bots">
+      <section id="bots" style={{paddingBottom:'40px'}}>
         <div className="wrap">
-          <h2 className="section-title">All EAs</h2>
-          <p className="section-sub">Every system ships with a full backtest report and a documented risk profile. Some are free via IB, some are paid — most offer both.</p>
-          <div className="bot-grid">
-            {bots.map(renderEaCard)}
+          <h2 className="section-title">Explore our EAs</h2>
+          <p className="section-sub">Free and paid EAs are listed separately. Free EAs require an IB account with one of our partner brokers. Paid EAs work with any broker.</p>
+
+          {/* FREE EAs */}
+          <div id="free-eas" className="ea-divider free">
+            <h3>Free EAs</h3>
+            <div className="line"></div>
+            <span className="count">{freeEas.length} available</span>
           </div>
+          {freeEas.length === 0 ? (
+            <p style={{color:'var(--muted)'}}>No free EAs currently available.</p>
+          ) : (
+            <div className="bot-grid">{freeEas.map(renderFreeCard)}</div>
+          )}
+
+          {/* PAID EAs */}
+          <div id="paid-eas" className="ea-divider paid" style={{marginTop:'72px'}}>
+            <h3>Paid EAs</h3>
+            <div className="line"></div>
+            <span className="count">{paidEas.length} available</span>
+          </div>
+          {paidEas.length === 0 ? (
+            <p style={{color:'var(--muted)'}}>No paid EAs currently available.</p>
+          ) : (
+            <div className="bot-grid">{paidEas.map(renderPaidCard)}</div>
+          )}
+
           <div className="order-note">
             <TgIcon size={18} />
-            <div><b>How ordering works:</b> click <b>Free via IB</b> to get a no-cost license tied to a verified partner-broker account. Click <b>Buy Now</b> for a broker-agnostic paid license. Either way, order details are pre-filled in Telegram.</div>
+            <div><b>How ordering works:</b> click <b>Get Free</b> to claim an IB-locked free license, or <b>Buy Now</b> for a broker-agnostic paid license. Order details are pre-filled in Telegram.</div>
           </div>
         </div>
       </section>
@@ -141,7 +178,7 @@ export default function HomeClient({ bots, settings }) {
       <section id="faq" style={{background:'var(--bg-2)',borderBlock:'1px solid var(--border)'}}>
         <div className="wrap">
           <h2 className="section-title" style={{textAlign:'center',marginBottom:'8px'}}>Questions?</h2>
-          <p className="section-sub" style={{textAlign:'center',margin:'0 auto 48px'}}>Everything you need to know before buying or claiming a free license.</p>
+          <p className="section-sub" style={{textAlign:'center',margin:'0 auto 48px'}}>Everything you need to know before claiming a free EA or buying a paid license.</p>
           <div className="faq">
             {faqs.map((item, i) => (
               <div className={`faq-item ${openFaq === i ? 'open' : ''}`} key={i}>
@@ -157,9 +194,9 @@ export default function HomeClient({ bots, settings }) {
         <div className="wrap">
           <div className="cta-band">
             <h2>Ready to automate your edge?</h2>
-            <p>Claim a free license through our partner broker, or buy a paid license to use any broker you like.</p>
+            <p>Claim a free EA through one of our partner brokers, or buy a paid license to use any broker you like.</p>
             <div className="cta-buttons">
-              <a href="/free-access" className="btn btn-free">Get Free via IB</a>
+              <a href="/free-access" className="btn btn-free">Get Free EA</a>
               <a href="/pricing" className="btn btn-primary">See Paid Licenses</a>
             </div>
           </div>

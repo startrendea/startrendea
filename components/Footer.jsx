@@ -14,9 +14,10 @@ export default function Footer({ settings }) {
           </div>
           <div>
             <h4>Products</h4>
-            <a href="/#bots">All EAs</a>
-            <a href="/free-access">Free via IB</a>
-            <a href="/pricing">Paid Licenses</a>
+            <a href="/#free-eas">Free EAs</a>
+            <a href="/#paid-eas">Paid EAs</a>
+            <a href="/free-access">Free Access</a>
+            <a href="/pricing">Pricing Tiers</a>
           </div>
           <div>
             <h4>Company</h4>
@@ -34,11 +35,10 @@ export default function Footer({ settings }) {
           </div>
         </div>
         <div className="risk">
-          <strong>RISK WARNING:</strong> Trading foreign exchange on margin carries a high level of risk and may not be suitable for all investors. Past performance of any trading system is not indicative of future results. You could lose more than your initial deposit. These products are software tools, not investment advice. Free-via-IB licenses require account verification under our partner broker and are locked to one trading account. Only trade with capital you can afford to lose.
+          <strong>RISK WARNING:</strong> Trading foreign exchange on margin carries a high level of risk and may not be suitable for all investors. Past performance of any trading system is not indicative of future results. You could lose more than your initial deposit. These products are software tools, not investment advice. Free-via-IB licenses require account verification under one of our partner brokers and are locked to one trading account ID. Only trade with capital you can afford to lose.
         </div>
         <div className="foot-bottom">
           <span>© {new Date().getFullYear()} {brand}. All rights reserved.</span>
-          <span>Built for MT4 &amp; MT5</span>
         </div>
       </div>
     </footer>

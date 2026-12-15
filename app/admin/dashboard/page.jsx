@@ -12,7 +12,7 @@ const EMPTY_BOT = {
   ],
   licenseType: 'both',
   price: 249, priceLabel: 'lifetime',
-  ibBroker: '', ibLink: '', active: true,
+  active: true,
 };
 
 const EMPTY_TIER = {
@@ -50,7 +50,6 @@ export default function Dashboard() {
     setTimeout(() => setToast(''), 2500);
   }
 
-  // ---- Bots ----
   async function saveBot() {
     if (!editingBot.name) return showToast('Name is required');
     const isNew = !bots.some(b => b.id === editingBot.id);
@@ -65,16 +64,15 @@ export default function Dashboard() {
       const d = await res.json();
       setBots(isNew ? [...bots, d.bot] : bots.map(b => b.id === editingBot.id ? d.bot : b));
       setEditingBot(null);
-      showToast(isNew ? 'Bot created' : 'Bot saved');
-    } else showToast('Error saving bot');
+      showToast(isNew ? 'EA created' : 'EA saved');
+    } else showToast('Error saving EA');
   }
   async function deleteBot(id) {
-    if (!confirm('Delete this bot?')) return;
+    if (!confirm('Delete this EA?')) return;
     const res = await fetch(`/api/bots/${id}`, { method: 'DELETE' });
-    if (res.ok) { setBots(bots.filter(b => b.id !== id)); showToast('Bot deleted'); }
+    if (res.ok) { setBots(bots.filter(b => b.id !== id)); showToast('EA deleted'); }
   }
 
-  // ---- Tiers ----
   async function saveTier() {
     if (!editingTier.name) return showToast('Name is required');
     const isNew = !tiers.some(t => t.id === editingTier.id);
@@ -107,7 +105,6 @@ export default function Dashboard() {
     if (res.ok) { setTiers(tiers.filter(t => t.id !== id)); showToast('Tier deleted'); }
   }
 
-  // ---- Settings ----
   async function saveSettings(msg = 'Settings saved') {
     const res = await fetch('/api/settings', {
       method: 'PUT',
@@ -136,12 +133,12 @@ export default function Dashboard() {
         <div className="admin-tabs">
           <button className={`admin-tab ${tab === 'bots' ? 'active' : ''}`} onClick={() => { setTab('bots'); setEditingBot(null); }}>EAs ({bots.length})</button>
           <button className={`admin-tab ${tab === 'tiers' ? 'active' : ''}`} onClick={() => { setTab('tiers'); setEditingTier(null); }}>Pricing Tiers ({tiers.length})</button>
-          <button className={`admin-tab ${tab === 'ib' ? 'active' : ''}`} onClick={() => setTab('ib')}>IB / Free Access</button>
+          <button className={`admin-tab ${tab === 'ib' ? 'active' : ''}`} onClick={() => setTab('ib')}>IB Brokers &amp; Free Steps</button>
           <button className={`admin-tab ${tab === 'settings' ? 'active' : ''}`} onClick={() => setTab('settings')}>Site Settings</button>
           <button className={`admin-tab ${tab === 'help' ? 'active' : ''}`} onClick={() => setTab('help')}>Help</button>
         </div>
 
-        {/* ============ EAs ============ */}
+        {/* EAs */}
         {tab === 'bots' && (
           <>
             <div style={{marginBottom:'16px'}}>
@@ -177,16 +174,14 @@ export default function Dashboard() {
                   </div>
                   <div className="form-field"><label>License type</label>
                     <select value={editingBot.licenseType} onChange={e => setEditingBot({...editingBot, licenseType: e.target.value})}>
-                      <option value="both">Free via IB + Paid</option>
-                      <option value="free_ib">Free via IB only</option>
-                      <option value="paid">Paid only</option>
+                      <option value="both">Free EA + Paid EA</option>
+                      <option value="free_ib">Free EA only</option>
+                      <option value="paid">Paid EA only</option>
                     </select>
                   </div>
                   <div className="form-field full"><label>Description</label><textarea value={editingBot.description} onChange={e => setEditingBot({...editingBot, description: e.target.value})} /></div>
-                  <div className="form-field"><label>Price (USD)</label><input type="number" value={editingBot.price} onChange={e => setEditingBot({...editingBot, price: Number(e.target.value)})} /></div>
+                  <div className="form-field"><label>Paid price (USD)</label><input type="number" value={editingBot.price} onChange={e => setEditingBot({...editingBot, price: Number(e.target.value)})} /></div>
                   <div className="form-field"><label>Price label</label><input value={editingBot.priceLabel} onChange={e => setEditingBot({...editingBot, priceLabel: e.target.value})} /></div>
-                  <div className="form-field"><label>IB broker (optional override)</label><input value={editingBot.ibBroker || ''} onChange={e => setEditingBot({...editingBot, ibBroker: e.target.value})} placeholder="Leave blank to use global" /></div>
-                  <div className="form-field"><label>IB link (optional override)</label><input value={editingBot.ibLink || ''} onChange={e => setEditingBot({...editingBot, ibLink: e.target.value})} placeholder="Leave blank to use global" /></div>
                   <div className="form-field full"><label className="checkbox-row"><input type="checkbox" checked={editingBot.active !== false} onChange={e => setEditingBot({...editingBot, active: e.target.checked})} /> Show on site</label></div>
                 </div>
 
@@ -211,7 +206,7 @@ export default function Dashboard() {
           </>
         )}
 
-        {/* ============ Pricing Tiers ============ */}
+        {/* Pricing Tiers */}
         {tab === 'tiers' && (
           <>
             <div style={{marginBottom:'16px'}}>
@@ -240,7 +235,7 @@ export default function Dashboard() {
                   <div className="form-field"><label>Price (USD)</label><input type="number" value={editingTier.price} onChange={e => setEditingTier({...editingTier, price: Number(e.target.value)})} /></div>
                   <div className="form-field"><label>Price label</label><input value={editingTier.priceLabel} onChange={e => setEditingTier({...editingTier, priceLabel: e.target.value})} /></div>
                   <div className="form-field full"><label>Note (short subtitle)</label><input value={editingTier.note} onChange={e => setEditingTier({...editingTier, note: e.target.value})} /></div>
-                  <div className="form-field full"><label>Features (one per line)</label><textarea style={{minHeight:'140px'}} value={editingTier.featuresText || ''} onChange={e => setEditingTier({...editingTier, featuresText: e.target.value})} placeholder="Full source code&#10;Unlimited accounts&#10;Rebranding rights" /></div>
+                  <div className="form-field full"><label>Features (one per line)</label><textarea style={{minHeight:'140px'}} value={editingTier.featuresText || ''} onChange={e => setEditingTier({...editingTier, featuresText: e.target.value})} /></div>
                   <div className="form-field"><label className="checkbox-row"><input type="checkbox" checked={!!editingTier.featured} onChange={e => setEditingTier({...editingTier, featured: e.target.checked})} /> Featured (highlight card)</label></div>
                   <div className="form-field"><label className="checkbox-row"><input type="checkbox" checked={editingTier.active !== false} onChange={e => setEditingTier({...editingTier, active: e.target.checked})} /> Show on site</label></div>
                 </div>
@@ -253,21 +248,29 @@ export default function Dashboard() {
           </>
         )}
 
-        {/* ============ IB / Free Access ============ */}
+        {/* IB Brokers & Free Steps */}
         {tab === 'ib' && settings && (
           <div className="admin-form">
-            <h2>IB / Free Access Settings</h2>
-            <p style={{color:'var(--muted)',fontSize:'.88rem',marginBottom:'20px'}}>This drives the <strong>/free-access</strong> page and the default broker shown in free-license Telegram messages.</p>
-            <div className="form-grid">
-              <div className="form-field"><label>IB broker name</label><input value={settings.ibBrokerGlobal} onChange={e => setSettings({...settings, ibBrokerGlobal: e.target.value})} placeholder="VT Markets" /></div>
-              <div className="form-field"><label>IB referral link</label><input value={settings.ibLinkGlobal} onChange={e => setSettings({...settings, ibLinkGlobal: e.target.value})} placeholder="https://..." /></div>
-            </div>
+            <h2>IB Brokers &amp; Free EA Steps</h2>
+            <p style={{color:'var(--muted)',fontSize:'.88rem',marginBottom:'20px'}}>Manage the multiple partner brokers shown on <strong>/free-access</strong> and the step-by-step instructions for claiming a free EA.</p>
 
-            <h3>Free Access Steps</h3>
-            <p style={{color:'var(--muted)',fontSize:'.82rem',marginBottom:'12px'}}>These steps appear on the /free-access page. Keep it short and direct.</p>
+            <h3>Partner Brokers (IB links)</h3>
+            {(settings.ibBrokers || []).map((b, i) => (
+              <div className="broker-edit-row" key={b.id || i}>
+                <input value={b.name || ''} onChange={e => { const a = [...settings.ibBrokers]; a[i] = {...a[i], name: e.target.value}; setSettings({...settings, ibBrokers: a}); }} placeholder="Broker name (e.g. VT Markets)" />
+                <input value={b.link || ''} onChange={e => { const a = [...settings.ibBrokers]; a[i] = {...a[i], link: e.target.value}; setSettings({...settings, ibBrokers: a}); }} placeholder="IB referral URL (https://...)" />
+                <div style={{display:'flex',gap:'6px'}}>
+                  <input style={{flex:1}} value={b.note || ''} onChange={e => { const a = [...settings.ibBrokers]; a[i] = {...a[i], note: e.target.value}; setSettings({...settings, ibBrokers: a}); }} placeholder="Note (spreads, MT4/MT5)" />
+                  <button className="btn btn-danger btn-sm" onClick={() => { const a = settings.ibBrokers.filter((_, j) => j !== i); setSettings({...settings, ibBrokers: a}); }}>×</button>
+                </div>
+              </div>
+            ))}
+            <button className="btn btn-ghost btn-sm" onClick={() => setSettings({...settings, ibBrokers: [...(settings.ibBrokers || []), { id: 'broker-' + Date.now(), name: '', link: '', note: '' }]})}>+ Add Broker</button>
+
+            <h3 style={{marginTop:'28px'}}>Free EA How-To Steps</h3>
             {(settings.freeSteps || []).map((step, i) => (
               <div className="step-edit-row" key={i}>
-                <input value={step.title} onChange={e => { const s = [...settings.freeSteps]; s[i] = {...s[i], title: e.target.value}; setSettings({...settings, freeSteps: s}); }} placeholder="Step title" />
+                <input value={step.title} onChange={e => { const s = [...settings.freeSteps]; s[i] = {...s[i], title: e.target.value}; setSettings({...settings, freeSteps: s}); }} placeholder="Step title (e.g. Register via IB link)" />
                 <input value={step.desc} onChange={e => { const s = [...settings.freeSteps]; s[i] = {...s[i], desc: e.target.value}; setSettings({...settings, freeSteps: s}); }} placeholder="Step description" />
                 <div className="step-edit-actions">
                   <button className="btn btn-danger btn-sm" onClick={() => { const s = settings.freeSteps.filter((_, j) => j !== i); setSettings({...settings, freeSteps: s}); }}>Remove</button>
@@ -277,12 +280,12 @@ export default function Dashboard() {
             <button className="btn btn-ghost btn-sm" onClick={() => setSettings({...settings, freeSteps: [...(settings.freeSteps || []), { title: '', desc: '' }]})}>+ Add Step</button>
 
             <div className="form-actions">
-              <button className="btn btn-primary" onClick={() => saveSettings('IB settings saved')}>Save IB Settings</button>
+              <button className="btn btn-primary" onClick={() => saveSettings('IB brokers & free steps saved')}>Save IB Settings</button>
             </div>
           </div>
         )}
 
-        {/* ============ Site Settings ============ */}
+        {/* Site Settings */}
         {tab === 'settings' && settings && (
           <div className="admin-form">
             <h2>Site Settings</h2>
@@ -305,15 +308,15 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* ============ Help ============ */}
+        {/* Help */}
         {tab === 'help' && (
           <div className="admin-form">
             <h2>Help</h2>
             <ul style={{color:'#c3cde0',fontSize:'.92rem',lineHeight:'1.9',paddingLeft:'20px'}}>
-              <li><b>EAs</b> — add/edit/hide/delete each EA. Each has a <em>License type</em>: <code>both</code> (free + paid), <code>free_ib</code> (free only), or <code>paid</code> (paid only).</li>
-              <li><b>Pricing Tiers</b> — the cards shown on <code>/pricing</code>. These are for multi-account, white-label and source-code buyers.</li>
-              <li><b>IB / Free Access</b> — the global broker name, IB link, and the steps shown on <code>/free-access</code>.</li>
-              <li><b>Site Settings</b> — brand name, Telegram handle, hero text, stats bar, footer.</li>
+              <li><b>EAs</b> — add/edit/hide/delete each EA. License type: <code>both</code> (Free + Paid), <code>free_ib</code> (Free only), <code>paid</code> (Paid only). Free EAs show in the <b>Free EAs</b> section; Paid EAs show in the <b>Paid EAs</b> section.</li>
+              <li><b>Pricing Tiers</b> — cards shown on <code>/pricing</code>.</li>
+              <li><b>IB Brokers &amp; Free Steps</b> — manage multiple partner broker links and the how-to guide shown on <code>/free-access</code>.</li>
+              <li><b>Site Settings</b> — brand name, Telegram handle, hero text, stats, footer.</li>
             </ul>
             <p style={{color:'var(--muted)',fontSize:'.85rem',marginTop:'16px'}}>Data is stored in Upstash Redis. Set <code>ADMIN_PASSWORD</code> and <code>ADMIN_SESSION_SECRET</code> in Vercel → Settings → Environment Variables.</p>
           </div>

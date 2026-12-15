@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'STARTRENDEA — Professional Forex Trading Bots',
-  description: 'Battle-tested automated forex trading systems. Free via IB referral or buy a paid license. MT4 & MT5 ready.',
+  title: 'STARTRENDEA — Professional Forex Trading EAs',
+  description: 'Battle-tested automated forex trading systems. Get free EAs via IB referral or buy a paid license. MT4 & MT5 ready.',
 };
 
 export default function RootLayout({ children }) {

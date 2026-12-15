@@ -1,41 +1,27 @@
-# STARTRENDEA — Forex EA Storefront + Admin (v2)
+# STARTRENDEA — Forex EA Storefront + Admin (v3)
 
-Next.js storefront with:
-- **Free-via-IB license model** (like eagoldtrap.com)
-- **Separate EA list, Pricing, and Free Access pages**
-- **Admin dashboard** for EAs, pricing tiers, IB settings, and site content
-- **Upstash Redis** storage
+## Features
+- Separate **Free EAs** and **Paid EAs** sections on the homepage
+- **Multiple IB brokers** — each with its own name, link, and note
+- Customizable **How to Get a Free EA** steps on `/free-access`
+- Header **Telegram** button (white text fixed)
+- Admin dashboard: EAs, Pricing Tiers, IB Brokers & Free Steps, Site Settings
+- Upstash Redis persistence
 
-## ⚠️ First thing after deploy
-The default `telegramUsername` and `ibLinkGlobal` are placeholders. Log in to `/admin` and change both:
-- **Site Settings → Telegram Username** (no `@`)
-- **IB / Free Access → IB broker name & IB referral link**
+## Deploy
+1. Push to GitHub → import at https://vercel.com/new
+2. Vercel → Storage → Create → **Upstash for Redis** → Connect to project
+3. Add env vars: `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`
+4. Redeploy
 
-## Deploy to Vercel
-
-1. Push this repo to GitHub.
-2. Import at https://vercel.com/new — Next.js auto-detected.
-3. Vercel → **Storage** → **Create** → **Upstash for Redis** → connect to this project.
-   - This auto-injects `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
-4. Vercel → **Settings → Environment Variables**:
-   - `ADMIN_PASSWORD` — your admin password
-   - `ADMIN_SESSION_SECRET` — random 32+ char string
-5. Redeploy.
-
-## Admin
-- Visit `/admin` → log in.
-- Tabs: **EAs**, **Pricing Tiers**, **IB / Free Access**, **Site Settings**, **Help**.
-- Changes are live immediately.
+## After deploy — MUST DO
+1. Go to `/admin` → log in
+2. **Site Settings** → set **Telegram Username** to your real handle (no `@`)
+3. **IB Brokers & Free Steps** → replace placeholder broker URLs with your real IB links, add/remove brokers, edit steps
+4. Save both tabs
 
 ## Pages
-- `/` — home + EA list (each card shows free-IB and/or paid options)
-- `/free-access` — IB steps + eligible EAs
-- `/pricing` — paid tiers only
-- `/admin` — login
-- `/admin/dashboard` — admin panel
-
-## Local dev
-```bash
-npm install
-cp .env.example .env.local   # fill in all four env vars
-npm run dev
+- `/` — Hero, stats, separate Free EAs + Paid EAs, features, FAQ
+- `/free-access` — Steps + multiple broker cards + eligible EAs
+- `/pricing` — Paid tiers
+- `/admin` / `/admin/dashboard`

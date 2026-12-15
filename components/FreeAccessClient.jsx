@@ -8,23 +8,26 @@ export default function FreeAccessClient({ bots, settings }) {
   const brand = settings.brandName;
   const tg = (subject, meta, type) => buildTelegramLink(settings.telegramUsername, brand, subject, meta, type);
   const steps = settings.freeSteps || [];
+  const brokers = settings.ibBrokers || [];
+  const brokerNames = brokers.map(b => b.name).filter(Boolean).join(' · ') || 'Partner Brokers';
+
   return (
     <>
       <Header settings={settings} />
       <div className="subpage-hero">
         <div className="wrap">
           <div className="badge" style={{background:'rgba(255,184,0,.1)',borderColor:'rgba(255,184,0,.35)',color:'var(--gold)'}}>
-            <span className="dot" style={{background:'var(--gold)'}}></span> Free via IB referral
+            <span className="dot" style={{background:'var(--gold)'}}></span> Free EA via IB referral
           </div>
-          <h1>Get <span className="gold">free EAs</span> through our partner broker</h1>
-          <p>Open a verified trading account with <strong style={{color:'var(--text)'}}>{settings.ibBrokerGlobal}</strong> using our IB link below. Once verified, message us your MT4/MT5 account number on Telegram and we'll issue your free lifetime license — locked to that one account.</p>
+          <h1>How to Get a <span className="gold">Free EA</span></h1>
+          <p>Follow the steps below, register with any one of our partner brokers, and message us on Telegram with your MT4/MT5 account ID. We'll issue your free lifetime license locked to that one account.</p>
         </div>
       </div>
 
       <section style={{paddingTop:'40px',paddingBottom:'40px'}}>
         <div className="wrap">
-          <h2 className="section-title">How it works</h2>
-          <p className="section-sub">Four simple steps from zero to a working EA.</p>
+          <h2 className="section-title">Step-by-step guide</h2>
+          <p className="section-sub">Same process as standard IB verification — takes about 10–15 minutes after your account is approved.</p>
           <div className="steps-grid">
             {steps.map((step, i) => (
               <div className="step-card" key={i}>
@@ -37,36 +40,48 @@ export default function FreeAccessClient({ bots, settings }) {
 
           <div className="req-note">
             <span>⚠️</span>
-            <div><strong>Important:</strong> Each free license is locked to <strong>1 verified MT4/MT5 account ID</strong>. The account must be created under <strong>{settings.ibBrokerGlobal}</strong> using the IB link below. You can claim one free license per verified IB account.</div>
+            <div><strong>Important requirements:</strong> Your broker account must be opened through one of the IB links below and fully KYC-verified. Free licenses are locked to <strong>1 MT4/MT5 account ID</strong>. You can claim one free license per verified IB account.</div>
           </div>
 
+          <h2 className="section-title" style={{marginTop:'56px'}}>Choose a partner broker</h2>
+          <p className="section-sub">Pick any broker below and register via its link. More brokers may be added — check back if you don't see yours.</p>
+          {brokers.length === 0 ? (
+            <p style={{color:'var(--muted)'}}>No partner brokers configured yet. Please contact us on Telegram.</p>
+          ) : (
+            <div className="broker-grid">
+              {brokers.map((b) => (
+                <div className="broker-card" key={b.id || b.name}>
+                  <h3>{b.name}</h3>
+                  <p>{b.note || 'MT4 & MT5 supported'}</p>
+                  <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                    Register via IB Link →
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div style={{display:'flex',gap:'12px',flexWrap:'wrap',marginBottom:'16px'}}>
-            <a href={settings.ibLinkGlobal} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-              Open {settings.ibBrokerGlobal} account →
-            </a>
-            <a href={tg('Free Access — Starting', `Broker: ${settings.ibBrokerGlobal}`, 'free')} target="_blank" rel="noopener noreferrer" className="btn btn-tg">
+            <a href={tg('Free EA — Starting', `Brokers: ${brokerNames}`, 'free')} target="_blank" rel="noopener noreferrer" className="btn btn-tg">
               <TgIcon /> Ask on Telegram
             </a>
           </div>
 
           <h2 className="section-title" style={{marginTop:'64px'}}>Free-eligible EAs</h2>
-          <p className="section-sub">These are the EAs you can claim free through our IB program. Click any "Claim Free" button — we'll open a Telegram chat with your selected EA pre-filled.</p>
+          <p className="section-sub">These EAs can be claimed free via IB. Click <b>Get Free</b> — Telegram opens with your EA pre-filled.</p>
           {bots.length === 0 ? (
             <p style={{color:'var(--muted)'}}>No free-eligible EAs currently available. Check <a href="/pricing" style={{color:'var(--accent)',textDecoration:'underline'}}>Paid Licenses</a> instead.</p>
           ) : (
             <div className="free-eligible-list">
-              {bots.map(bot => {
-                const effectiveBroker = bot.ibBroker || settings.ibBrokerGlobal;
-                return (
-                  <div className="free-eligible" key={bot.id}>
-                    <h3>{bot.name}</h3>
-                    <p>{bot.tag} · Free via {effectiveBroker} IB</p>
-                    <a href={tg(bot.name, `free via ${effectiveBroker} IB`, 'free')} target="_blank" rel="noopener noreferrer" className="btn btn-free">
-                      Claim Free →
-                    </a>
-                  </div>
-                );
-              })}
+              {bots.map(bot => (
+                <div className="free-eligible" key={bot.id}>
+                  <h3>{bot.name}</h3>
+                  <p>{bot.tag} · Free via IB · Brokers: {brokerNames}</p>
+                  <a href={tg(bot.name, `Free EA · Brokers: ${brokerNames}`, 'free')} target="_blank" rel="noopener noreferrer" className="btn btn-free">
+                    Get Free
+                  </a>
+                </div>
+              ))}
             </div>
           )}
 
