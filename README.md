@@ -1,24 +1,41 @@
-# AlgoForge — Forex Bot Storefront + Admin
+# STARTRENDEA — Forex EA Storefront + Admin (v2)
 
-Next.js storefront with Telegram ordering and a password-protected admin dashboard.
+Next.js storefront with:
+- **Free-via-IB license model** (like eagoldtrap.com)
+- **Separate EA list, Pricing, and Free Access pages**
+- **Admin dashboard** for EAs, pricing tiers, IB settings, and site content
+- **Upstash Redis** storage
 
-## Deploy to Vercel (5 minutes)
+## ⚠️ First thing after deploy
+The default `telegramUsername` and `ibLinkGlobal` are placeholders. Log in to `/admin` and change both:
+- **Site Settings → Telegram Username** (no `@`)
+- **IB / Free Access → IB broker name & IB referral link**
+
+## Deploy to Vercel
 
 1. Push this repo to GitHub.
-2. Go to https://vercel.com/new and import the repo. Framework auto-detects as Next.js.
-3. In Vercel dashboard → Storage → Create KV Database → Connect to this project (auto-adds KV env vars).
-4. In Vercel → Settings → Environment Variables, add:
-   - `ADMIN_PASSWORD` — your admin password (e.g. `MyStrongPass2025!`)
-   - `ADMIN_SESSION_SECRET` — random 32+ char string (generate at https://random.org/strings/)
-5. Redeploy (Deployments → ⋯ → Redeploy).
+2. Import at https://vercel.com/new — Next.js auto-detected.
+3. Vercel → **Storage** → **Create** → **Upstash for Redis** → connect to this project.
+   - This auto-injects `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+4. Vercel → **Settings → Environment Variables**:
+   - `ADMIN_PASSWORD` — your admin password
+   - `ADMIN_SESSION_SECRET` — random 32+ char string
+5. Redeploy.
 
 ## Admin
-- Visit `/admin` → log in with your `ADMIN_PASSWORD`.
-- Manage bots (add/edit/delete/hide) and site settings (Telegram username, hero text, stats, footer).
-- All changes are live immediately.
+- Visit `/admin` → log in.
+- Tabs: **EAs**, **Pricing Tiers**, **IB / Free Access**, **Site Settings**, **Help**.
+- Changes are live immediately.
 
-## Local development
+## Pages
+- `/` — home + EA list (each card shows free-IB and/or paid options)
+- `/free-access` — IB steps + eligible EAs
+- `/pricing` — paid tiers only
+- `/admin` — login
+- `/admin/dashboard` — admin panel
+
+## Local dev
 ```bash
 npm install
-cp .env.example .env.local   # fill values
+cp .env.example .env.local   # fill in all four env vars
 npm run dev

@@ -26,7 +26,7 @@ export default function AdminLogin() {
     <div className="admin-wrap">
       <div className="login-box">
         <h1>Admin Login</h1>
-        <p>Sign in to manage bots and site settings.</p>
+        <p>Sign in to manage EAs, pricing tiers, IB settings and site content.</p>
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label>Password</label>

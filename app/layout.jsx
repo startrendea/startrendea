@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'AlgoForge — Professional Forex Trading Bots',
-  description: 'Battle-tested automated forex trading systems with transparent backtests. Deploy in minutes on MT4/MT5.',
+  title: 'STARTRENDEA — Professional Forex Trading Bots',
+  description: 'Battle-tested automated forex trading systems. Free via IB referral or buy a paid license. MT4 & MT5 ready.',
 };
 
 export default function RootLayout({ children }) {
