@@ -1,27 +1,36 @@
-# STARTRENDEA — Forex EA Storefront + Admin (v3)
+# STARTREND Centralized MT5 EA Licensing Platform
 
-## Features
-- Separate **Free EAs** and **Paid EAs** sections on the homepage
-- **Multiple IB brokers** — each with its own name, link, and note
-- Customizable **How to Get a Free EA** steps on `/free-access`
-- Header **Telegram** button (white text fixed)
-- Admin dashboard: EAs, Pricing Tiers, IB Brokers & Free Steps, Site Settings
-- Upstash Redis persistence
+Complete self-hosted licensing platform for the STARTREND MT5 EA portfolio.
 
-## Deploy
-1. Push to GitHub → import at https://vercel.com/new
-2. Vercel → Storage → Create → **Upstash for Redis** → Connect to project
-3. Add env vars: `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`
-4. Redeploy
+## Components
+- **Public storefront** — landing page, separate Free EAs (via IB) and Paid EAs (packages), FAQ, legal
+- **Customer portal** — register/login, apply, upload payment screenshot, view keys, assign accounts to unbound keys
+- **Admin dashboard** — Applications queue with **manual IB/payment verification** workflow, Subscription Packages, Broker Portals, Issued Licenses, Audit Log
+- **Backend API** — FastAPI, PostgreSQL, Redis, Argon2, RSA-2048 signed tokens, 72h offline grace
+- **MQL5 SDK** — `STARTREND_License.mqh` + example EA integration
 
-## After deploy — MUST DO
-1. Go to `/admin` → log in
-2. **Site Settings** → set **Telegram Username** to your real handle (no `@`)
-3. **IB Brokers & Free Steps** → replace placeholder broker URLs with your real IB links, add/remove brokers, edit steps
-4. Save both tabs
+## Security Model (approved-only activation)
+A license key activates an EA **only if all of these pass**:
+1. Key hash exists in DB (only admin-issued keys exist)
+2. Parent application (if any) status is `approved`
+3. Product code matches the EA's `STARTREND_PRODUCT_CODE`
+4. License status is `active` and not expired
+5. `binding_status == bound_active` (account assigned)
+6. `bound_account` equals the MT5 account number
+7. `bound_broker` equals the MT5 `ACCOUNT_COMPANY` (canonicalized)
 
-## Pages
-- `/` — Hero, stats, separate Free EAs + Paid EAs, features, FAQ
-- `/free-access` — Steps + multiple broker cards + eligible EAs
-- `/pricing` — Paid tiers
-- `/admin` / `/admin/dashboard`
+Everything else is rejected with clear error messages — no unauthorized EA activation is possible.
+
+## Deploy (5 minutes)
+
+1. Copy `.env.example` → `.env` and fill:
+   - `POSTGRES_PASSWORD`, `DATABASE_URL`
+   - `JWT_SECRET` (long random string)
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+   - `SMTP_*` (optional — falls back to console logging)
+   - `NEXT_PUBLIC_API_URL` = `https://license.startrend.com/api/v1` (or `http://YOUR_IP/api/v1` for testing)
+   - `NEXT_PUBLIC_TELEGRAM_SUPPORT` = your support handle (no @)
+
+2. Start:
+   ```bash
+   docker compose up -d --build
